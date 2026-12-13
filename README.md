@@ -32,3 +32,7 @@ GROQ_API_KEY=... uv run distill.py --dry-run   # writes out/distill-<date>.html
 
 All settings live in `config.py`: your profile, the sources, section sizes, the
 `MIN_SCORE` quality bar, and the model. The send time is set in `.github/workflows/daily.yml`.
+
+## License
+
+[MIT](LICENSE)
