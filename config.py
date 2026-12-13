@@ -35,6 +35,7 @@ SECTIONS = [
 ]
 MAX_ITEMS = 10  # hard cap for the whole email; the point is that it ends
 MIN_SCORE = 4   # model rates picks 1-5; below this they're dropped (4 = clearly useful)
+MIN_ITEMS = 3   # on slow days, top up to this many with the best score-3 items
 
 # How far back to look for new posts, in hours. A little over a day so nothing
 # slips through between runs.

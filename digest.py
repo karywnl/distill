@@ -167,40 +167,46 @@ def pick_with_llm(candidates: list) -> list:
             "You are a strict editor building a short daily briefing for one reader.\n"
             f"Reader profile:\n{config.PROFILE}\n"
             f"Sections:\n{SECTION_GUIDE}\n"
-            f"Choose at most {config.MAX_ITEMS} items in total. Fewer is better than filler: "
-            "leave a section empty if nothing is genuinely worth the reader's time. "
+            "Never pick filler: a section may stay empty. "
             "Skip duplicates of the same story (keep the best source), press-release puff, "
             "listicles and clickbait. Section rules: 'career' only for pieces about jobs, "
             "hiring, skills employers want, interviews, or choosing a path; 'applied' only "
             "for things a newcomer could learn or use (not niche tool changelogs); 'paper' "
             "only for a paper a classical-ML student could follow; 'mind' only if it is a "
             "genuinely good psychology read. "
-            "Give each pick a score: 5 = the reader would be worse off missing it, "
-            "4 = clearly useful to them, 3 or below = merely interesting. Be harsh. "
+            "Return your best 15 candidates (fewer only if there are fewer), each with a score: "
+            "5 = the reader would be worse off missing it, 4 = clearly useful to them, "
+            "3 = decent but optional, 1-2 = not for them. Score honestly; the script applies "
+            "the cut-off, so do not leave out items just because they score low. "
             'Reply as JSON: {"picks": [{"id": <number>, "section": "<key>", "score": <1-5>}]} '
             "ordered from most to least important."},
         {"role": "user", "content": listing},
-    ], max_tokens=600)
-    chosen, used, per_section = [], set(), {k: 0 for k in SECTION_KEYS}
-    limits = {k: n for k, _, n in config.SECTIONS}
+    ], max_tokens=1000)
+    scored = []
     for p in picked.get("picks", []):
         try:
-            item = candidates[int(p["id"])]
+            item, score = candidates[int(p["id"])], int(p.get("score", 0))
         except (KeyError, ValueError, IndexError, TypeError):
             continue
-        try:
-            if int(p.get("score", 0)) < config.MIN_SCORE:
+        sec = p.get("section") if p.get("section") in SECTION_KEYS else item["hint"]
+        scored.append((score, sec, item))
+        print(f"  score {score}  [{sec}] {item['title'][:70]}")
+
+    limits = {k: n for k, _, n in config.SECTIONS}
+    chosen, used, per_section = [], set(), {k: 0 for k in SECTION_KEYS}
+
+    def take(min_score, limit):
+        for score, sec, item in scored:
+            if len(chosen) >= limit:
+                return
+            if score < min_score or item["link"] in used or per_section[sec] >= limits[sec]:
                 continue
-        except (TypeError, ValueError):
-            continue
-        sec = p.get("section") if p.get("section") in limits else item["hint"]
-        if item["link"] in used or per_section[sec] >= limits[sec]:
-            continue
-        used.add(item["link"])
-        per_section[sec] += 1
-        chosen.append({**item, "section": sec})
-        if len(chosen) >= config.MAX_ITEMS:
-            break
+            used.add(item["link"])
+            per_section[sec] += 1
+            chosen.append({**item, "section": sec})
+
+    take(config.MIN_SCORE, config.MAX_ITEMS)
+    take(3, config.MIN_ITEMS)  # slow day: top up with the best score-3 items
     return chosen
 
 
