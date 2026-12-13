@@ -1,0 +1,31 @@
+name: Daily briefing
+
+on:
+  schedule:
+    - cron: "30 1 * * *"   # 01:30 UTC = 07:00 IST. GitHub may start it a few minutes late.
+  workflow_dispatch:         # lets you run it by hand from the Actions tab
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      # Remember which links were already sent so nothing repeats across days.
+      - uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: sent-${{ github.run_id }}
+          restore-keys: sent-
+      - run: uv run --locked digest.py
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: state
+          key: sent-${{ github.run_id }}
