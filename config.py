@@ -18,7 +18,10 @@ Interests, roughly in priority order:
 3. Career signal: what skills companies want, how people break in, interview and
    portfolio advice, honest takes on the research vs applied vs DS paths.
 4. Major global AI developments, but only the ones that will still matter in a month.
-5. Occasionally, one good psychology read (research-based, not self-help fluff).
+5. Radar: new open models, datasets and tools the reader could try or build a project
+   with, especially speech/voice, Indian languages, small LLMs, RAG and fine-tuning.
+   The point is knowing what exists, as fuel for future project ideas.
+6. Occasionally, one good psychology read (research-based, not self-help fluff).
 
 Not interested in: computer vision, crypto, gadget news, funding rounds with no
 AI/ML angle, celebrity-founder drama, outrage, hype, or speculative AGI debates.
@@ -27,13 +30,14 @@ AI/ML angle, celebrity-founder drama, outrage, hype, or speculative AGI debates.
 # Sections in the order they appear in the email, with how many items each may hold.
 SECTIONS = [
     ("india", "India: ML & startups", 4),
+    ("radar", "Radar: new models, datasets & tools", 4),
     ("applied", "Applied ML & AI", 3),
     ("career", "Career & skills", 2),
     ("paper", "Paper worth a slow read", 1),
     ("world", "Big picture", 2),
     ("mind", "Mind", 1),
 ]
-MAX_ITEMS = 10  # hard cap for the whole email; the point is that it ends
+MAX_ITEMS = 12  # hard cap for the whole email; the point is that it ends
 MIN_SCORE = 4   # model rates picks 1-5; below this they're dropped (4 = clearly useful)
 MIN_ITEMS = 3   # on slow days, top up to this many with the best score-3 items
 

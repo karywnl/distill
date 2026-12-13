@@ -32,6 +32,7 @@ from pathlib import Path
 import feedparser
 
 import config
+import radar
 
 ROOT = Path(__file__).resolve().parent
 STATE_FILE = ROOT / "state" / "sent.json"
@@ -83,12 +84,14 @@ def fetch_source(source):
 
 def gather():
     with ThreadPoolExecutor(max_workers=8) as pool:
-        results = list(pool.map(fetch_source, config.SOURCES))
-    items, failed = [], []
+        radar_job = pool.submit(radar.gather)
+        results = list(pool.map(fetch_source, config.SOURCES + radar.release_sources()))
+        radar_items, failed = radar_job.result()
+    items = list(radar_items)
     for name, got, err in results:
         if err:
             failed.append(name)
-        items.extend(got)
+        items.extend(i for i in got if not radar.is_patch_release(i))
     return items, failed
 
 
@@ -172,7 +175,9 @@ def pick_with_llm(candidates: list) -> list:
             "listicles and clickbait. Section rules: 'career' only for pieces about jobs, "
             "hiring, skills employers want, interviews, or choosing a path; 'applied' only "
             "for things a newcomer could learn or use (not niche tool changelogs); 'paper' "
-            "only for a paper a classical-ML student could follow; 'mind' only if it is a "
+            "only for a paper a classical-ML student could follow; 'radar' for new models, "
+            "datasets, repos and tool releases the reader could actually try or build with "
+            "(skip image/video generation, hype demos and minor updates); 'mind' only if it is a "
             "genuinely good psychology read. "
             "Return your best 15 candidates (fewer only if there are fewer), each with a score: "
             "5 = the reader would be worse off missing it, 4 = clearly useful to them, "
@@ -212,7 +217,7 @@ def pick_with_llm(candidates: list) -> list:
 
 def summarise_with_llm(chosen: list) -> dict:
     listing = "\n\n".join(
-        f'id {i}\nTitle: {c["title"]}\nSource: {c["source"]}\nText: {c["text"]}'
+        f'id {i}\nSection: {c["section"]}\nTitle: {c["title"]}\nSource: {c["source"]}\nText: {c["text"]}'
         for i, c in enumerate(chosen))
     out = groq([
         {"role": "system", "content":
@@ -222,6 +227,10 @@ def summarise_with_llm(chosen: list) -> dict:
             "argues. Concrete facts (numbers, names) over adjectives. No hype words.\n"
             '- "why": one short sentence on why it matters to THIS reader (their skills, '
             "job search in India, or choice of path). If it barely matters, say so honestly.\n"
+            'For items in section "radar", "summary" says in plain words what the model, '
+            'dataset, repo or release is and what is new about it, and "why" is instead one '
+            "concrete project idea the reader could build with it, sized for a student "
+            "learning PyTorch and FastAPI.\n"
             'Also write "takeaway": one calm sentence tying today\'s items together, or a '
             "useful observation for the reader's career. No motivational fluff.\n"
             'Reply as JSON: {"items": [{"id": <number>, "summary": "...", "why": "..."}], '
@@ -294,7 +303,8 @@ def render(chosen: list, takeaway: str, failed: list, total_seen: int) -> str:
                 f'<div>{e(c.get("summary", ""))}</div>')
             if c.get("why"):
                 parts.append(f'<div style="color:#555;font-style:italic;margin-top:4px">'
-                             f'Why it matters to you: {e(c["why"])}</div>')
+                             f'{"You could build" if c["section"] == "radar" else "Why it matters to you"}: '
+                             f'{e(c["why"])}</div>')
             parts.append("</div>")
     if not chosen:
         parts.append("<p>Nothing worth your time today. Enjoy the quiet.</p>")
