@@ -1,7 +1,7 @@
 """Radar: what's new and trending that you could build with.
 
 Pulls trending models, datasets and apps from Hugging Face, fast-rising new GitHub repos,
-and feature releases of key tools. Returns candidates in the same shape as digest feeds.
+and feature releases of key tools. Returns candidates in the same shape as the feeds in distill.py.
 """
 from __future__ import annotations
 
@@ -129,7 +129,7 @@ def github_rising():
 
 
 def release_sources():
-    """Release feeds, in the (name, url, hint, cap) shape digest.SOURCES uses."""
+    """Release feeds, in the (name, url, hint, cap) shape config.SOURCES uses."""
     return [(f"{label} releases", f"https://github.com/{repo}/releases.atom", "radar", 2)
             for repo, label in RELEASE_REPOS]
 
@@ -146,7 +146,7 @@ def is_patch_release(item: dict) -> bool:
 
 
 def gather():
-    """Returns (items, failed source names). Release feeds are fetched by digest.py."""
+    """Returns (items, failed source names). Release feeds are fetched by distill.py."""
     items, failed = [], []
     for name, fn in (("Hugging Face trending", hf_trending), ("GitHub new & rising", github_rising)):
         try:

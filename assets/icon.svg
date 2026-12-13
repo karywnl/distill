@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Distill">
+  <title>Distill</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#312e81"/>
+      <stop offset="1" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fcd34d"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <!-- many feeds in -->
+  <g stroke="#a5b4fc" stroke-width="4" stroke-linecap="round" opacity="0.75">
+    <line x1="36" y1="22" x2="52" y2="22"/>
+    <line x1="58" y1="22" x2="92" y2="22"/>
+    <line x1="42" y1="31" x2="70" y2="31"/>
+    <line x1="76" y1="31" x2="86" y2="31"/>
+  </g>
+  <!-- funnel -->
+  <path d="M28 41 H100 L72 70 V80 H56 V70 Z" fill="none" stroke="#e0e7ff" stroke-width="5" stroke-linejoin="round"/>
+  <!-- one drop out -->
+  <path d="M64 87 C64 87 53 100 53 106.5 A11 11 0 0 0 75 106.5 C75 100 64 87 64 87 Z" fill="url(#drop)"/>
+</svg>

@@ -18,13 +18,13 @@ jobs:
           path: state
           key: sent-${{ github.run_id }}
           restore-keys: sent-
-      - run: uv run --locked digest.py
+      - run: uv run --locked distill.py
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          DIGEST_TO: ${{ secrets.DIGEST_TO }}
+          DISTILL_TO: ${{ secrets.DISTILL_TO }}
       - uses: actions/cache/save@v4
         if: always()
         with:

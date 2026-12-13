@@ -1,13 +1,13 @@
-"""Build and email one short, finite daily ML/AI digest.
+"""Distill: build and email one short, finite daily ML/AI email.
 
-    uv run digest.py --dry-run    # write out/digest-YYYY-MM-DD.html, send nothing
-    uv run digest.py              # build and email it
+    uv run distill.py --dry-run    # write out/distill-YYYY-MM-DD.html, send nothing
+    uv run distill.py             # build and email it
 
 Environment:
     GROQ_API_KEY        optional; without it items are picked by keywords, unsummarised
     GMAIL_ADDRESS       the Gmail account that sends the mail
     GMAIL_APP_PASSWORD  an app password for that account (not your normal password)
-    DIGEST_TO           comma-separated recipients, each gets their own copy
+    DISTILL_TO          comma-separated recipients, each gets their own copy
                         (defaults to GMAIL_ADDRESS)
 """
 from __future__ import annotations
@@ -56,7 +56,7 @@ def fetch_source(source):
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = resp.read()
-    except Exception as exc:  # one dead feed must never stop the digest
+    except Exception as exc:  # one dead feed must never stop the email
         return name, [], f"{type(exc).__name__}"
     feed = feedparser.parse(data)
     cutoff = time.time() - config.LOOKBACK_HOURS * 3600
@@ -319,7 +319,7 @@ def render(chosen: list, takeaway: str, failed: list, total_seen: int) -> str:
 
 
 def recipients() -> list:
-    raw = os.environ.get("DIGEST_TO") or os.environ.get("GMAIL_ADDRESS", "")
+    raw = os.environ.get("DISTILL_TO") or os.environ.get("GMAIL_ADDRESS", "")
     return [a.strip() for a in re.split(r"[,\s]+", raw) if a.strip()]
 
 
@@ -337,7 +337,7 @@ def send(html_body: str, subject: str):
     """One separate email per recipient, so nobody sees anyone else's address."""
     to_list = recipients()
     if not to_list:
-        raise SystemExit("No recipients: set DIGEST_TO (comma-separated addresses)")
+        raise SystemExit("No recipients: set DISTILL_TO (comma-separated addresses)")
     failures = []
     for to in to_list:
         try:
@@ -375,7 +375,7 @@ def main():
     subject = f"Distill · {datetime.now(IST).strftime('%a %d %b')} · {len(chosen)} items"
     if args.dry_run:
         OUT_DIR.mkdir(exist_ok=True)
-        path = OUT_DIR / f"digest-{datetime.now(IST).date()}.html"
+        path = OUT_DIR / f"distill-{datetime.now(IST).date()}.html"
         path.write_text(body, encoding="utf-8")
         print(f"wrote {path}")
         return

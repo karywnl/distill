@@ -1,6 +1,6 @@
 """Everything you'd want to tweak lives here: who you are, what to read, how much."""
 
-# Who the digest is for. The model reads this to decide what matters and to write
+# Who the email is for. The model reads this to decide what matters and to write
 # the "why it matters to you" line. Edit it as your goals change.
 PROFILE = """
 The reader is a student in India who knows classical machine learning (regression,
