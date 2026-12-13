@@ -139,7 +139,10 @@ PATCH = re.compile(r"\b(patch|hotfix|alpha|beta|nightly|preview)\b|\d(rc|a|b|dev
 
 
 def is_patch_release(item: dict) -> bool:
-    return item["source"].endswith(" releases") and bool(PATCH.search(item["title"]))
+    if not item["source"].endswith(" releases"):
+        return False
+    # Real releases carry a version number; skip tags like "viable/strict/…" and patches.
+    return not re.search(r"\d+\.\d+", item["title"]) or bool(PATCH.search(item["title"]))
 
 
 def gather():
