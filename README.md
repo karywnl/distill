@@ -1,8 +1,9 @@
-# Daily briefing
+# Distill
 
-A short email every morning: at most 10 hand-picked items on ML/AI, the Indian startup
-scene, careers, and the occasional psychology read. Each item comes with a summary and
-a line on why it matters to you. Once you've read it, you're caught up.
+A short email every morning in place of the feed: at most 12 hand-picked items on the
+Indian ML and startup scene, new models, datasets and tools (Radar), applied ML, careers,
+and the occasional psychology read. Each item comes with a summary, plus a line on why it
+matters to you or what you could build with it. Once you've read it, you're caught up.
 
 ## Setup
 
@@ -14,7 +15,7 @@ a line on why it matters to you. Once you've read it, you're caught up.
    - `GMAIL_ADDRESS`
    - `GMAIL_APP_PASSWORD`
    - `DIGEST_TO` (optional): comma-separated recipients, each of whom gets their own copy
-4. Open **Actions → Daily briefing → Run workflow** to test it. After that it runs daily at 07:00 IST.
+4. Open **Actions → Distill → Run workflow** to test it. After that it runs daily at 07:00 IST.
 
 ## Local run
 

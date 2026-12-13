@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parent
 STATE_FILE = ROOT / "state" / "sent.json"
 OUT_DIR = ROOT / "out"
 IST = timezone(timedelta(hours=5, minutes=30))
-UA = "Mozilla/5.0 (compatible; daily-digest/1.0)"
+UA = "Mozilla/5.0 (compatible; distill/1.0)"
 SECTION_KEYS = [s[0] for s in config.SECTIONS]
 
 
@@ -280,7 +280,7 @@ def render(chosen: list, takeaway: str, failed: list, total_seen: int) -> str:
         '<div style="max-width:620px;margin:0 auto;padding:24px 16px;'
         'font-family:Georgia,serif;color:#222;line-height:1.55;font-size:16px">',
         f'<div style="font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#777">{e(day)}</div>',
-        '<h1 style="font-size:24px;margin:4px 0 16px">Your daily briefing</h1>',
+        '<h1 style="font-size:24px;margin:4px 0 16px">Distill</h1>',
     ]
     if takeaway:
         parts.append(f'<p style="background:#f5f3ee;padding:12px 14px;border-radius:6px;'
@@ -326,7 +326,7 @@ def recipients() -> list:
 def send_gmail(html_body: str, subject: str, to: str):
     sender = os.environ["GMAIL_ADDRESS"]
     msg = MIMEMultipart("alternative")
-    msg["Subject"], msg["From"], msg["To"] = subject, f"Daily Briefing <{sender}>", to
+    msg["Subject"], msg["From"], msg["To"] = subject, f"Distill <{sender}>", to
     msg.attach(MIMEText(html_body, "html", "utf-8"))
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as smtp:
         smtp.login(sender, os.environ["GMAIL_APP_PASSWORD"])
@@ -372,7 +372,7 @@ def main():
         chosen = pick_with_keywords(candidates)
 
     body = render(chosen, takeaway, failed, len(candidates))
-    subject = f"Daily briefing · {datetime.now(IST).strftime('%a %d %b')} · {len(chosen)} items"
+    subject = f"Distill · {datetime.now(IST).strftime('%a %d %b')} · {len(chosen)} items"
     if args.dry_run:
         OUT_DIR.mkdir(exist_ok=True)
         path = OUT_DIR / f"digest-{datetime.now(IST).date()}.html"

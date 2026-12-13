@@ -1,4 +1,4 @@
-name: Daily briefing
+name: Distill
 
 on:
   schedule:

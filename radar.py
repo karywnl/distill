@@ -12,7 +12,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-UA = "Mozilla/5.0 (compatible; daily-digest/1.0)"
+UA = "Mozilla/5.0 (compatible; distill/1.0)"
 
 # Hugging Face pipeline tags worth showing; everything else (image/video generation,
 # detection, ...) is out of scope for this reader.
