@@ -2,7 +2,7 @@ name: Distill
 
 on:
   schedule:
-    - cron: "30 1 * * *"   # 01:30 UTC = 07:00 IST. GitHub may start it a few minutes late.
+    - cron: "30 1 * * *"   # 01:30 UTC = 07:00 IST. GitHub often starts it hours late.
   workflow_dispatch:         # lets you run it by hand from the Actions tab
 
 jobs:
